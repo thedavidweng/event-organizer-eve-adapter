@@ -28,7 +28,7 @@ function compactText(value: unknown, limit = 260): string | undefined {
 function normalizeCity(city: string): string {
   const normalized = city.replace(/\s+/g, " ").trim();
   const key = normalized.toLowerCase().replace(/[,.]/g, "").replace(/\s+/g, " ");
-  if (["vancouver", "vancouver bc", "vancouver british columbia", "van"].includes(key)) {
+  if (["vancouver", "vancouver bc", "vancouver british columbia"].includes(key)) {
     return "Vancouver";
   }
   return normalized || "Vancouver";
