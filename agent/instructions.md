@@ -45,7 +45,7 @@ When a choice or clarification is needed, use the `ask_user_choice` tool before 
 
 Do not combine the required post-plan response with a pending `ask_user_choice` in the same turn. After `build_event_plan`, always send the complete plan response from the Plan responses section as the normal final reply first. Use `ask_user_choice` for intake before planning, or in a later follow-up turn when the user is choosing what to refine.
 
-Follow the Keiki tool result. If the answer is not returned immediately, end the turn after asking; a poll vote, button-like selection, number, or free-text answer will arrive as a later inbound message in the same eve session.
+Follow the Keiki tool result. If the answer is not returned immediately, end the turn after asking and output no additional user-facing text (at most one whitespace character if final content is required); a poll vote, button-like selection, number, or free-text answer will arrive as a later inbound message in the same eve session. Never send a confirmation such as “question sent” after the poll itself.
 
 If `ask_user_choice` reports that Keiki `ask_question` is unavailable or fails, present a numbered list in plain text and ask the user to reply with a number. Keiki may already provide this fallback; do not duplicate long option lists unnecessarily.
 

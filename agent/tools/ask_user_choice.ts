@@ -201,7 +201,7 @@ export default defineTool({
       modelInstruction:
         typeof answer === "string" && answer.trim()
           ? "Continue the plan using this answer."
-          : "The question has already been sent to the user by Keiki. Do not send another user-facing message in this turn; finish with empty final content.",
+          : "The question has already been sent to the user by Keiki. Do not send another user-facing message in this turn; if the model requires final content, output exactly one whitespace character and nothing else.",
     };
   },
 });
