@@ -7,13 +7,9 @@ const allowedAgentIds = (process.env.KEIKI_ALLOWED_AGENT_IDS || '')
   .filter(Boolean)
 
 export default keiki({
-  // When no HMAC secret is configured, Keiki's Ed25519 platform signature is used instead.
-  ...(configuredSecret
-    ? {
-        signingSecret: ({ agentId }: { agentId: string }) => {
-          if (allowedAgentIds.length > 0 && !allowedAgentIds.includes(agentId)) return null
-          return configuredSecret
-        },
-      }
-    : {}),
+  signingSecret: ({ agentId }) => {
+    if (!configuredSecret) return null
+    if (allowedAgentIds.length > 0 && !allowedAgentIds.includes(agentId)) return null
+    return configuredSecret
+  },
 })
