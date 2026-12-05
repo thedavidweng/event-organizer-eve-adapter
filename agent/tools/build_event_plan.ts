@@ -36,6 +36,8 @@ export default defineTool({
       .default("")
       .describe("Comma-separated desired collaborators, sponsors, or companies; empty when none were named"),
     attendees: z.number().int().min(20).max(1000).default(120),
+    date: z.string().optional().describe("Event date or date window, exactly as the user stated it"),
+    budget: z.string().optional().describe("Budget amount or range, exactly as the user stated it"),
   }),
   async execute(input, ctx) {
     const baseUrl = (process.env.PLANNER_BASE_URL || defaultPlannerBaseUrl).replace(/\/$/, "");
