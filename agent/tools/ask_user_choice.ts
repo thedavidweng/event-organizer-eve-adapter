@@ -201,7 +201,7 @@ export default defineTool({
       modelInstruction:
         typeof answer === "string" && answer.trim()
           ? "Continue the plan using this answer."
-          : "The question has already been sent to the user by Keiki. Do not send another user-facing message in this turn; if the model requires final content, output exactly one whitespace character and nothing else.",
+          : "The question has already been sent to the user by Keiki. Send at most one short fallback instruction such as: Choose an option above, or type your own answer.",
     };
   },
 });
