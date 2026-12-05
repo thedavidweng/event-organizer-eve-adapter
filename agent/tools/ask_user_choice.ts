@@ -43,6 +43,7 @@ async function rpc(
   id: number | undefined,
   sessionId: string | null,
   signal: AbortSignal,
+  protocolVersion = "2025-06-18",
 ): Promise<RpcResponse> {
   const response = await fetch(url, {
     method: "POST",
@@ -50,6 +51,7 @@ async function rpc(
       accept: "application/json, text/event-stream",
       authorization: `Bearer ${token}`,
       "content-type": "application/json",
+      "mcp-protocol-version": protocolVersion,
       ...(sessionId ? { "mcp-session-id": sessionId } : {}),
     },
     body: JSON.stringify({
@@ -90,7 +92,7 @@ function shapeQuestionInput(input: { question: string; options?: Array<{ label: 
           label: option.label,
           ...(option.description ? { description: option.description } : {}),
         }))
-      : input.options.map((option) => option.label);
+      : input.options.map((option) => (option.description ? `${option.label} — ${option.description}` : option.label));
   }
 
   for (const key of keys) {
@@ -130,6 +132,7 @@ export default defineTool({
 
     const signal = AbortSignal.any([ctx.abortSignal, AbortSignal.timeout(20_000)]);
     let sessionId: string | null = null;
+    let protocolVersion = "2025-06-18";
 
     const initialize = await rpc(
       mcpUrl,
@@ -148,10 +151,12 @@ export default defineTool({
       return { status: "unavailable", reason: `keiki_mcp_initialize_http_${initialize.status}` };
     }
     sessionId = initialize.sessionId || null;
+    const negotiatedVersion = initialize.body?.result?.protocolVersion;
+    if (typeof negotiatedVersion === "string") protocolVersion = negotiatedVersion;
 
-    await rpc(mcpUrl, turnToken, "notifications/initialized", undefined, undefined, sessionId, signal).catch(() => undefined);
+    await rpc(mcpUrl, turnToken, "notifications/initialized", undefined, undefined, sessionId, signal, protocolVersion).catch(() => undefined);
 
-    const list = await rpc(mcpUrl, turnToken, "tools/list", {}, 2, sessionId, signal).catch(() => undefined);
+    const list = await rpc(mcpUrl, turnToken, "tools/list", {}, 2, sessionId, signal, protocolVersion).catch(() => undefined);
     const tools = Array.isArray(list?.body?.result?.tools) ? list.body.result.tools : [];
     const askQuestion = tools.find((tool: JsonObject) => tool?.name === "ask_question");
 
@@ -166,6 +171,7 @@ export default defineTool({
       3,
       sessionId,
       signal,
+      protocolVersion,
     );
 
     if (call.status >= 400 || call.body?.error) {
@@ -177,9 +183,25 @@ export default defineTool({
       return { status: "unavailable", reason: textResult(result)?.slice(0, 200) || "keiki_ask_question_error" };
     }
 
+    const structured = result?.structuredContent as JsonObject | undefined;
+    const text = textResult(result);
+    let parsedText: JsonObject | undefined;
+    try {
+      parsedText = text ? (JSON.parse(text) as JsonObject) : undefined;
+    } catch {
+      parsedText = undefined;
+    }
+    const answer = structured?.answer ?? parsedText?.answer;
+    const keikiResult = structured ?? parsedText ?? text ?? null;
+
     return {
-      status: "sent",
-      keikiResult: result?.structuredContent ?? textResult(result) ?? null,
+      status: typeof answer === "string" && answer.trim() ? "answered" : "sent",
+      ...(typeof answer === "string" && answer.trim() ? { answer } : {}),
+      keikiResult,
+      modelInstruction:
+        typeof answer === "string" && answer.trim()
+          ? "Continue the plan using this answer."
+          : "The question has already been sent to the user by Keiki. Do not send another user-facing message in this turn; finish with empty final content.",
     };
   },
 });
