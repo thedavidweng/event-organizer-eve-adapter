@@ -15,6 +15,7 @@ type PlannerPlan = {
   approvals?: Array<Record<string, any>>;
   source_health?: Record<string, string>;
   events?: Array<Record<string, any>>;
+  edit_token?: string;
 };
 
 function compactText(value: unknown, limit = 260): string | undefined {
@@ -56,7 +57,7 @@ export default defineTool({
 
     return {
       planId: plan.id,
-      planUrl: `${baseUrl}/plan/${plan.id}`,
+      planUrl: `${baseUrl}/plan/${plan.id}${plan.edit_token ? `?t=${encodeURIComponent(plan.edit_token)}` : ""}`,
       apiPlanUrl: `${baseUrl}/api/plan/${plan.id}`,
       concept: compactText(plan.summary?.concept, 500),
       recommendedNextStep: compactText(plan.summary?.recommended_next_step, 350),
@@ -83,7 +84,9 @@ export default defineTool({
         name: compactText(partner.name, 120),
         type: compactText(partner.type, 100),
         confidence: partner.confidence,
-        reason: compactText(partner.reason ?? partner.why_relevant ?? partner.evidence, 220),
+        angle: compactText(partner.angle, 180),
+        evidence: Array.isArray(partner.evidence) ? partner.evidence.slice(0, 2).map((x: unknown) => compactText(x, 180)) : [],
+        reason: compactText(partner.reason ?? partner.why_relevant, 220),
       })),
       approvalCount: Array.isArray(plan.approvals) ? plan.approvals.length : 0,
     };
