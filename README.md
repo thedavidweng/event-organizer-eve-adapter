@@ -13,14 +13,14 @@ Pinned compatibility pair: `eve@0.91.0` and `@onkeiki/eve@0.1.7`, matching the e
 
 ## Deploy and wire
 
-1. Deploy this repository as a Vercel project. No provider model key is required when using the string AI Gateway model; production authenticates through the Vercel project's OIDC credentials.
+1. Deploy this repository as a Vercel project. Set `KEIKI_SIGNING_SECRET` in the project environment. No provider model key is required when using the string AI Gateway model; production authenticates through the Vercel project's OIDC credentials.
 2. Confirm `GET /eve/v1/health` responds on the production URL.
-3. In Keiki, configure the Event Organizer agent's external push harness dispatch URL as:
+3. In Keiki, configure the Event Organizer agent's external push harness with the same signing secret and dispatch URL:
    `https://<deployment-host>/keiki/v1/dispatch`
 4. Assign Davy's iMessage line/conversations to that Keiki agent.
 5. Send a first iMessage such as: `Plan a Vancouver founder mixer for 120 people with AI infrastructure companies.`
 
-The default mode verifies Keiki's Ed25519 platform signature. `KEIKI_SIGNING_SECRET` is only needed when using a per-agent HMAC signing secret, including local smoke tests.
+Production must set `KEIKI_SIGNING_SECRET` and configure the same per-agent HMAC secret in Keiki. This binds dispatch access to the configured Keiki agent credential rather than allowing any Keiki-platform-signed agent traffic. `KEIKI_ALLOWED_AGENT_IDS` can optionally contain a comma-separated agent-id allowlist.
 
 ## Local verification
 
