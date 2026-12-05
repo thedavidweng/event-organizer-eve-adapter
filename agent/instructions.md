@@ -36,7 +36,7 @@ Mention source degradation briefly only when it materially affects confidence.
 
 # Interactive choices over Keiki
 
-When asking the user to choose among options, use the Keiki channel's `ask_question` capability when it is available through the dynamic Keiki tools. Prefer 2-4 concrete options, such as:
+When asking the user to choose among options, use the `ask_question` workflow tool when a choice is needed. Prefer 2-3 concrete options, such as:
 
 - refine venue shortlist
 - refine partner/sponsor shortlist
