@@ -25,11 +25,26 @@ function compactText(value: unknown, limit = 260): string | undefined {
   return text.length <= limit ? text : `${text.slice(0, limit - 1).trimEnd()}…`;
 }
 
+function normalizeCity(city: string): string {
+  const normalized = city.replace(/\s+/g, " ").trim();
+  const key = normalized.toLowerCase().replace(/[,.]/g, "").replace(/\s+/g, " ");
+  if (["vancouver", "vancouver bc", "vancouver british columbia"].includes(key)) {
+    return "Vancouver";
+  }
+  return normalized || "Vancouver";
+}
+
 export default defineTool({
   description:
     "Research an event brief and build an evidence-backed organizer plan using the existing Event Organizer planner service. Use this for venue options, comparable Luma events, partner angles, outreach drafts, source health, and the shareable plan link.",
   inputSchema: z.object({
-    city: z.string().min(1).default("Vancouver"),
+    city: z
+      .string()
+      .trim()
+      .min(1)
+      .catch("Vancouver")
+      .default("Vancouver")
+      .describe("Event city; omitted or blank means Vancouver. Preserve other cities exactly as stated"),
     theme: z.string().min(1),
     companies: z
       .string()
@@ -41,11 +56,12 @@ export default defineTool({
   }),
   async execute(input, ctx) {
     const baseUrl = (process.env.PLANNER_BASE_URL || defaultPlannerBaseUrl).replace(/\/$/, "");
+    const normalizedCity = normalizeCity(input.city);
     const timeout = AbortSignal.timeout(45_000);
     const response = await fetch(`${baseUrl}/api/plan`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(input),
+      body: JSON.stringify({ ...input, city: normalizedCity }),
       signal: AbortSignal.any([ctx.abortSignal, timeout]),
     });
 
@@ -59,6 +75,7 @@ export default defineTool({
 
     return {
       planId: plan.id,
+      city: normalizedCity,
       planUrl: `${baseUrl}/plan/${plan.id}${plan.edit_token ? `?t=${encodeURIComponent(plan.edit_token)}` : ""}`,
       apiPlanUrl: `${baseUrl}/api/plan/${plan.id}`,
       concept: compactText(plan.summary?.concept, 500),
