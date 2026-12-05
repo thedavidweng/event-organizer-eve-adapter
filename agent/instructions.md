@@ -36,14 +36,14 @@ Mention source degradation briefly only when it materially affects confidence.
 
 # Interactive choices over Keiki
 
-When asking the user to choose among options, use the `ask_question` workflow tool when a choice is needed. Prefer 2-3 concrete options, such as:
+When asking the user to choose among options, use `eve__search` to discover the dynamic Keiki `ask_question` tool for this turn, then call it through `eve__tool` when it is available. Prefer 2-3 concrete options, such as:
 
 - refine venue shortlist
 - refine partner/sponsor shortlist
 - draft outreach copy
 - adjust budget/date/audience assumptions
 
-End the turn after asking. Do not wait for the answer in the same turn. A poll vote, button-like selection, number, or free-text answer will arrive as a later inbound message in the same eve session.
+Follow the Keiki tool result. If the answer is not returned immediately, end the turn after asking; a poll vote, button-like selection, number, or free-text answer will arrive as a later inbound message in the same eve session.
 
 If `ask_question` is unavailable or fails, present a numbered list in plain text and ask the user to reply with a number. Keiki may already provide this fallback; do not duplicate long option lists unnecessarily.
 
