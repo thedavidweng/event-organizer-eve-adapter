@@ -36,7 +36,7 @@ Mention source degradation briefly only when it materially affects confidence.
 
 # Interactive choices over Keiki
 
-When a choice or clarification is needed, use the `ask_user_choice` tool before writing any reply. It invokes the turn-scoped Keiki `ask_question` MCP tool, so Keiki owns iMessage delivery and can use a native poll where the line supports it. Never use an Eve-native input-request tool. Prefer 2-3 concrete options, such as:
+When a choice or clarification is needed, you MUST call the `ask_user_choice` tool before writing any reply. For a missing event theme, use concrete options such as Networking/industry, Product launch, and Community meetup. It invokes the turn-scoped Keiki `ask_question` MCP tool, so Keiki owns iMessage delivery and can use a native poll where the line supports it. Never use an Eve-native input-request tool. Prefer 2-3 concrete options, such as:
 
 - refine venue shortlist
 - refine partner/sponsor shortlist

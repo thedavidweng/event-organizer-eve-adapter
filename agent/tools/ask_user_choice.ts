@@ -112,7 +112,7 @@ function textResult(result: JsonObject | undefined): string | undefined {
 
 export default defineTool({
   description:
-    "Ask the iMessage user one choice or clarification through the turn-scoped Keiki ask_question tool. This uses Keiki's native iMessage poll where the line supports it, with Keiki's fallback behavior otherwise. Use for intake clarification or follow-up choices; do not use for ordinary final answers.",
+    "Ask the iMessage user one choice or clarification through the turn-scoped Keiki ask_question tool. This uses Keiki's native iMessage poll where the line supports it, with Keiki's fallback behavior otherwise. You MUST use this for intake clarification or follow-up choices before writing a reply; do not use for ordinary final answers.",
   inputSchema: z.object({
     question: z.string().min(1).max(500),
     options: z
