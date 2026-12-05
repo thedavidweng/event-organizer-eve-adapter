@@ -1,35 +1,35 @@
-# event-organizer-eve-adapter
+# Event Organizer eve Adapter
 
-This is an [eve](https://eve.dev) agent bootstrapped with [`eve init`](https://eve.dev/docs/reference/cli#eve-init).
+Thin [eve](https://eve.dev) + [Keiki](https://onkeiki.com) adapter for the Event Organizer Agent iMessage demo.
 
-## Getting started
+## Architecture
 
-First, run the development server:
+- eve owns the conversation, model loop, durable session state, and interactive choice behavior.
+- `@onkeiki/eve` exposes Keiki's signed external-harness endpoint at `POST /keiki/v1/dispatch`.
+- The `build_event_plan` eve tool calls the existing planner service at `POST /api/plan`; the planner source is not duplicated here.
+- Keiki owns iMessage delivery. The adapter never sends outreach and never claims that a venue or partner was contacted.
 
-```bash
-eve dev
-```
+Pinned compatibility pair: `eve@0.91.0` and `@onkeiki/eve@0.1.7`, matching the extension's supported eve API.
 
-The development TUI opens an interactive session where you can send messages to your agent.
+## Deploy and wire
 
-Start by editing `agent/instructions.md` to define the agent's identity, purpose, tone, and response guidelines. Configure its model and runtime behavior in `agent/agent.ts`.
+1. Deploy this repository as a Vercel project. Set `KEIKI_SIGNING_SECRET` in the project environment. No provider model key is required when using the string AI Gateway model; production authenticates through the Vercel project's OIDC credentials.
+2. Confirm `GET /eve/v1/health` responds on the production URL.
+3. In Keiki, configure the Event Organizer agent's external push harness with the same signing secret and dispatch URL:
+   `https://<deployment-host>/keiki/v1/dispatch`
+4. Assign Davy's iMessage line/conversations to that Keiki agent.
+5. Send a first iMessage such as: `Plan a Vancouver founder mixer for 120 people with AI infrastructure companies.`
 
-Add capabilities under `agent/`, including tools, connections, channels, skills, subagents, and schedules. eve reloads your changes as you work.
+Production must set `KEIKI_SIGNING_SECRET` and configure the same per-agent HMAC secret in Keiki. This binds dispatch access to the configured Keiki agent credential rather than allowing any Keiki-platform-signed agent traffic. `KEIKI_ALLOWED_AGENT_IDS` can optionally contain a comma-separated agent-id allowlist.
 
-## Learn more
-
-To learn more about eve, explore these resources:
-
-- [eve documentation](https://eve.dev/docs) — learn about eve's features and authoring APIs.
-- [Build an Agent tutorial](https://eve.dev/docs/tutorial/first-agent) — build and deploy an agent step by step.
-- [eve on GitHub](https://github.com/vercel/eve) — view the source and contribute.
-
-## Deploy on Vercel
-
-Deploy your agent to [Vercel](https://vercel.com) from the project root:
+## Local verification
 
 ```bash
-eve deploy
+npm install
+npm run typecheck
+npm run build
+KEIKI_SIGNING_SECRET=test-signing-secret npm exec -- eve dev --no-ui
+KEIKI_SIGNING_SECRET=test-signing-secret node scripts/smoke-keiki-dispatch.mjs
 ```
 
-`eve deploy` links a Vercel project if needed and deploys the agent to production. See the [eve deployment documentation](https://eve.dev/docs/guides/deployment/vercel) for authentication, environment variables, and deployment options.
+A valid smoke dispatch should return `202 {"accepted":true}`. For a full reply loop, point `KEIKI_TEST_TURN_URL` at a request collector and run the deployment with model access.
