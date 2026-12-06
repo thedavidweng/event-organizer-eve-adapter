@@ -19,7 +19,7 @@
     "@vercel/connect": "2.5.2",
     "ai": "^7.0.137",
     "eve": "0.91.0",
-    "zod": "4.5.4"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@types/node": "24.x",
