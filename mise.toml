@@ -1,0 +1,10 @@
+[tools]
+node = "24"
+hk = "2.11.0"
+
+[hooks]
+postinstall = "hk install --mise"
+
+[tasks.gate]
+description = "Type-check and test the tool contract offline"
+run = ["npm run typecheck", "npm test"]
