@@ -14,11 +14,7 @@ This is the operational setup used for the hackathon deployment.
 
 ## Versions
 
-- Node.js 24
-- `eve@0.91.0`
-- `@onkeiki/eve@0.1.7`
-
-The pinned pair matters: `@onkeiki/eve@0.1.7` is built against the Eve 0.91 extension/event API. Eve 1.x changed those APIs and was not used for the same-day integration.
+See [package.json](../package.json) for the pinned compatibility pair and Node requirement. Upgrade Eve and its Keiki extension together; Eve 1.x changed the extension/event API.
 
 ## Required environment variables
 
@@ -80,9 +76,8 @@ Expected: HTTP 401.
 For local signed smoke verification:
 
 ```bash
-npm install
-npm run typecheck
-npm run build
+npm ci
+mise run gate
 KEIKI_SIGNING_SECRET=test-signing-secret npm exec -- eve dev --no-ui
 KEIKI_SIGNING_SECRET=test-signing-secret node scripts/smoke-keiki-dispatch.mjs
 ```

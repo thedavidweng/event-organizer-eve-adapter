@@ -44,14 +44,7 @@ If Keiki does not return an answer immediately, Eve ends that turn after at most
 
 ## Vancouver behavior
 
-Vancouver is the product's demo home market:
-
-- omitted or blank city input defaults to `Vancouver`;
-- common Vancouver spellings such as `Vancouver BC` normalize to the planner spelling `Vancouver`;
-- the agent is instructed to state the Vancouver assumption when the user omitted a city;
-- explicit non-Vancouver cities are preserved rather than rewritten.
-
-This avoids accidentally drifting into San Francisco examples while keeping the planner city-agnostic.
+Vancouver is the home market. State the assumption when the user did not name a city, and do not let a demo example override the user’s location. The [planner tool contract tests](../tests/planner-contract.test.mjs) cover normalization, the outgoing request, and the returned plan link.
 
 ## Security and failure containment
 

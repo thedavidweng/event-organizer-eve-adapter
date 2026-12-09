@@ -47,24 +47,6 @@ Eve agent loop on Vercel
 Detailed diagrams and request flow: [docs/architecture.md](docs/architecture.md).
 Keiki/Vercel setup and verification: [docs/keiki-eve-setup.md](docs/keiki-eve-setup.md).
 
-## Repository layout
-
-```text
-agent/
-  agent.ts                    Eve model/runtime declaration
-  instructions.md             Event Organizer behavior and Vancouver defaults
-  extensions/keiki.ts         Keiki extension, HMAC resolver, agent allowlist
-  tools/build_event_plan.ts   Planner-service tool
-  tools/ask_user_choice.ts    Turn-scoped Keiki ask_question bridge
-scripts/
-  smoke-keiki-dispatch.mjs    Signed dispatch smoke test
-docs/
-  architecture.md             System and turn flow
-  keiki-eve-setup.md          Deployment and Keiki wiring guide
-public/
-  demo.mp4                    1:45 hackathon demo video
-```
-
 ## Security model
 
 - Production requires Keiki's per-agent HMAC signing secret in `KEIKI_SIGNING_SECRET`.
@@ -83,12 +65,16 @@ public/
 
 ## Local verification
 
-Requires Node.js 24.
+Install the tool versions declared in `mise.toml`. CI runs the same gate.
 
 ```bash
-npm install
-npm run typecheck
-npm run build
+npm ci
+mise run gate
+```
+
+Run local dispatch verification in two terminals. Deployment builds and live model calls are separate from the offline gate.
+
+```bash
 KEIKI_SIGNING_SECRET=test-signing-secret npm exec -- eve dev --no-ui
 KEIKI_SIGNING_SECRET=test-signing-secret node scripts/smoke-keiki-dispatch.mjs
 ```
@@ -97,4 +83,4 @@ A valid smoke dispatch returns `202 {"accepted":true}`. Full conversational veri
 
 ## Technology
 
-Pinned compatibility pair: `eve@0.91.0` + `@onkeiki/eve@0.1.7`. The deployment uses Vercel OIDC/AI Gateway model auth; no separate provider model key is required.
+See [package.json](package.json) for dependency versions. Production uses Vercel OIDC/AI Gateway model auth.
