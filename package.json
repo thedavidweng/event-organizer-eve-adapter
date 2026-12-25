@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@onkeiki/eve": "0.1.7",
-    "@vercel/connect": "2.9.8",
+    "@vercel/connect": "3.0.0",
     "ai": "^7.1.5",
     "eve": "1.11.0",
     "zod": "4.6.7"
