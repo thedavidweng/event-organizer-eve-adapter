@@ -17,14 +17,14 @@
   },
   "dependencies": {
     "@onkeiki/eve": "0.1.7",
-    "@vercel/connect": "3.0.0",
-    "ai": "^7.1.5",
-    "eve": "1.11.0",
+    "@vercel/connect": "3.0.5",
+    "ai": "^7.1.15",
+    "eve": "1.21.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "26.x",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "overrides": {
     "@vercel/cli-config": {
